@@ -1,9 +1,20 @@
 import java.time.Duration
+import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.compose.compiler)
 }
+
+// Release signing: keystore/keystore.properties (gitignored) locally, SPRIG_* environment variables in CI.
+// Without either, release builds come out unsigned.
+val keystoreProps = Properties().apply {
+    val f = rootProject.file("keystore/keystore.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}
+fun signingValue(key: String, env: String): String? =
+    keystoreProps.getProperty(key) ?: System.getenv(env)?.takeIf { it.isNotEmpty() }
+val releaseStoreFile = signingValue("storeFile", "SPRIG_KEYSTORE")?.let { rootProject.file(it) }
 
 android {
     namespace = "app.sprig.browser"
@@ -16,8 +27,13 @@ android {
         applicationId = "app.sprig.browser"
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
-        versionName = "0.1.0"
+        // CI passes -Psprig.versionName=X.Y.Z from the tag; the code is derived as X*10000 + Y*100 + Z.
+        val version = (project.findProperty("sprig.versionName") as String?) ?: "0.1.0"
+        versionName = version
+        versionCode = version.split(".").map { it.toIntOrNull() ?: 0 }
+            .let { (it + listOf(0, 0, 0)).take(3) }
+            .let { (major, minor, patch) -> major * 10000 + minor * 100 + patch }
+            .coerceAtLeast(1)
     }
 
     compileOptions {
@@ -30,14 +46,32 @@ android {
         compose = true
     }
 
+    signingConfigs {
+        if (releaseStoreFile != null) {
+            create("release") {
+                storeFile = releaseStoreFile
+                storePassword = signingValue("storePassword", "SPRIG_KEYSTORE_PASSWORD")
+                keyAlias = signingValue("keyAlias", "SPRIG_KEY_ALIAS")
+                keyPassword = signingValue("keyPassword", "SPRIG_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
         }
         release {
             isMinifyEnabled = true
+            signingConfig = signingConfigs.findByName("release")
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
+    }
+
+    // Compress native libraries (as Fenix does): libxul alone is ~170 MB stored, so this roughly halves
+    // the APK download from GitHub, at the cost of extracting the libraries on install.
+    packaging {
+        jniLibs { useLegacyPackaging = true }
     }
 
     splits {
