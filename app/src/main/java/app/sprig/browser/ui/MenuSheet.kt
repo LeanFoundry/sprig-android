@@ -1,0 +1,156 @@
+package app.sprig.browser.ui
+
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Bookmarks
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Extension
+import androidx.compose.material.icons.filled.FindInPage
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.PushPin
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.StarBorder
+import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material.icons.outlined.PushPin
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.unit.dp
+import mozilla.components.browser.state.state.TabSessionState
+import mozilla.components.browser.state.state.WebExtensionState
+import mozilla.components.concept.engine.webextension.Action
+
+/** Everything the ⋮ menu can do. Implemented by the activity. */
+interface MenuActions {
+    fun back()
+    fun forward()
+    fun reload()
+    fun stop()
+    fun share()
+    fun toggleBookmark()
+    fun newTab(private: Boolean)
+    fun findInPage()
+    fun setDesktopSite(on: Boolean)
+    fun setTapToShow(on: Boolean)
+    fun open(overlay: Overlay)
+    fun runAction(ext: WebExtensionState, action: Action)
+    fun togglePinned(extId: String)
+}
+
+data class MenuModel(
+    val tab: TabSessionState?,
+    val bookmarked: Boolean,
+    val desktopSite: Boolean,
+    val tapToShow: Boolean,
+    val tapToShowGlobal: Boolean,
+    val actions: List<Pair<WebExtensionState, Action>>,
+    val pinned: List<String>,
+)
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun MenuSheet(model: MenuModel, actions: MenuActions, onDismiss: () -> Unit) {
+    val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    fun run(block: () -> Unit) {
+        onDismiss()
+        block()
+    }
+    val content = model.tab?.content
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet) {
+        Column(Modifier.navigationBarsPadding().verticalScroll(rememberScrollState())) {
+            Row(
+                horizontalArrangement = Arrangement.SpaceEvenly,
+                modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp),
+            ) {
+                IconButton(onClick = { run(actions::back) }, enabled = content?.canGoBack == true) {
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back")
+                }
+                IconButton(onClick = { run(actions::forward) }, enabled = content?.canGoForward == true) {
+                    Icon(Icons.AutoMirrored.Filled.ArrowForward, "Forward")
+                }
+                if (content?.loading == true) {
+                    IconButton(onClick = { run(actions::stop) }) { Icon(Icons.Filled.Close, "Stop") }
+                } else {
+                    IconButton(onClick = { run(actions::reload) }, enabled = content != null) {
+                        Icon(Icons.Filled.Refresh, "Reload")
+                    }
+                }
+                IconButton(onClick = { run(actions::toggleBookmark) }, enabled = content != null) {
+                    Icon(if (model.bookmarked) Icons.Filled.Star else Icons.Filled.StarBorder,
+                        if (model.bookmarked) "Remove bookmark" else "Bookmark")
+                }
+                IconButton(onClick = { run(actions::share) }, enabled = content != null) {
+                    Icon(Icons.Filled.Share, "Share")
+                }
+            }
+            HorizontalDivider()
+            ListRow("New tab", icon = Icons.Filled.Add, onClick = { run { actions.newTab(false) } })
+            ListRow("New private tab", icon = Icons.Filled.VisibilityOff, onClick = { run { actions.newTab(true) } })
+            ListRow("Find in page", icon = Icons.Filled.FindInPage, onClick = { run(actions::findInPage) })
+            SwitchRow("Desktop site", checked = model.desktopSite, onChange = { run { actions.setDesktopSite(it) } })
+            if (model.tapToShowGlobal) {
+                SwitchRow(
+                    "Tap shows toolbar on this site",
+                    checked = model.tapToShow,
+                    onChange = { run { actions.setTapToShow(it) } },
+                )
+            }
+            if (model.actions.isNotEmpty()) {
+                HorizontalDivider()
+                model.actions.forEach { (ext, action) ->
+                    val icon = rememberActionIcon(action)
+                    val pinned = ext.id in model.pinned
+                    ListRow(
+                        title = action.title ?: ext.name ?: ext.id,
+                        subtitle = action.badgeText?.takeIf { it.isNotEmpty() },
+                        leading = {
+                            if (icon != null) {
+                                Image(icon.asImageBitmap(), null, Modifier.size(22.dp))
+                            } else {
+                                Icon(Icons.Filled.Extension, null, Modifier.size(22.dp))
+                            }
+                        },
+                        trailing = {
+                            IconButton(onClick = { actions.togglePinned(ext.id) }) {
+                                Icon(
+                                    if (pinned) Icons.Filled.PushPin else Icons.Outlined.PushPin,
+                                    if (pinned) "Unpin from toolbar" else "Pin to toolbar",
+                                )
+                            }
+                        },
+                        onClick = { run { actions.runAction(ext, action) } },
+                    )
+                }
+            }
+            HorizontalDivider()
+            ListRow("Bookmarks", icon = Icons.Filled.Bookmarks, onClick = { run { actions.open(Overlay.Bookmarks) } })
+            ListRow("History", icon = Icons.Filled.History, onClick = { run { actions.open(Overlay.History) } })
+            ListRow("Downloads", icon = Icons.Filled.Download, onClick = { run { actions.open(Overlay.Downloads) } })
+            ListRow("Add-ons", icon = Icons.Filled.Extension, onClick = { run { actions.open(Overlay.Addons) } })
+            ListRow("Settings", icon = Icons.Filled.Settings, onClick = { run { actions.open(Overlay.Settings) } })
+        }
+    }
+}
