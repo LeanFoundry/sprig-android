@@ -1,0 +1,65 @@
+[versions]
+# GeckoView and Android Components follow the same Firefox release.
+# Bump with scripts/update-gecko.sh; the GeckoView build comes from browser-engine-gecko's POM.
+android-components = "162.0"
+android-gradle-plugin = "9.5.1"
+kotlin = "2.4.21"
+kotlinx-coroutines = "1.11.0"
+androidx-activity = "1.13.0"
+androidx-appcompat = "1.8.0"
+androidx-core = "1.19.1"
+androidx-lifecycle = "2.11.0"
+androidx-composeBom = "2026.09.00"
+material = "1.14.0"
+junit = "4.13.2"
+
+[libraries]
+kotlin-gradle-plugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
+kotlinx-coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "kotlinx-coroutines" }
+androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activity" }
+androidx-appcompat = { module = "androidx.appcompat:appcompat", version.ref = "androidx-appcompat" }
+androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "androidx-core" }
+androidx-lifecycle-runtime-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "androidx-lifecycle" }
+androidx-lifecycle-process = { module = "androidx.lifecycle:lifecycle-process", version.ref = "androidx-lifecycle" }
+androidx-compose-bom = { module = "androidx.compose:compose-bom", version.ref = "androidx-composeBom" }
+androidx-compose-ui = { module = "androidx.compose.ui:ui" }
+androidx-compose-foundation = { module = "androidx.compose.foundation:foundation" }
+androidx-compose-material3 = { module = "androidx.compose.material3:material3" }
+androidx-compose-material-icons = { module = "androidx.compose.material:material-icons-extended" }
+google-material = { module = "com.google.android.material:material", version.ref = "material" }
+junit = { module = "junit:junit", version.ref = "junit" }
+
+mozilla-browser-engine-gecko = { module = "org.mozilla.components:browser-engine-gecko", version.ref = "android-components" }
+mozilla-browser-state = { module = "org.mozilla.components:browser-state", version.ref = "android-components" }
+mozilla-browser-session-storage = { module = "org.mozilla.components:browser-session-storage", version.ref = "android-components" }
+mozilla-browser-storage-sync = { module = "org.mozilla.components:browser-storage-sync", version.ref = "android-components" }
+mozilla-browser-icons = { module = "org.mozilla.components:browser-icons", version.ref = "android-components" }
+mozilla-browser-thumbnails = { module = "org.mozilla.components:browser-thumbnails", version.ref = "android-components" }
+mozilla-browser-errorpages = { module = "org.mozilla.components:browser-errorpages", version.ref = "android-components" }
+mozilla-concept-engine = { module = "org.mozilla.components:concept-engine", version.ref = "android-components" }
+mozilla-concept-storage = { module = "org.mozilla.components:concept-storage", version.ref = "android-components" }
+mozilla-concept-toolbar = { module = "org.mozilla.components:concept-toolbar", version.ref = "android-components" }
+mozilla-concept-fetch = { module = "org.mozilla.components:concept-fetch", version.ref = "android-components" }
+mozilla-feature-tabs = { module = "org.mozilla.components:feature-tabs", version.ref = "android-components" }
+mozilla-feature-session = { module = "org.mozilla.components:feature-session", version.ref = "android-components" }
+mozilla-feature-addons = { module = "org.mozilla.components:feature-addons", version.ref = "android-components" }
+mozilla-feature-downloads = { module = "org.mozilla.components:feature-downloads", version.ref = "android-components" }
+mozilla-feature-prompts = { module = "org.mozilla.components:feature-prompts", version.ref = "android-components" }
+mozilla-feature-sitepermissions = { module = "org.mozilla.components:feature-sitepermissions", version.ref = "android-components" }
+mozilla-feature-search = { module = "org.mozilla.components:feature-search", version.ref = "android-components" }
+mozilla-feature-contextmenu = { module = "org.mozilla.components:feature-contextmenu", version.ref = "android-components" }
+mozilla-feature-app-links = { module = "org.mozilla.components:feature-app-links", version.ref = "android-components" }
+mozilla-feature-media = { module = "org.mozilla.components:feature-media", version.ref = "android-components" }
+mozilla-feature-findinpage = { module = "org.mozilla.components:feature-findinpage", version.ref = "android-components" }
+mozilla-feature-intent = { module = "org.mozilla.components:feature-intent", version.ref = "android-components" }
+mozilla-feature-webcompat = { module = "org.mozilla.components:feature-webcompat", version.ref = "android-components" }
+mozilla-support-webextensions = { module = "org.mozilla.components:support-webextensions", version.ref = "android-components" }
+mozilla-support-utils = { module = "org.mozilla.components:support-utils", version.ref = "android-components" }
+mozilla-support-ktx = { module = "org.mozilla.components:support-ktx", version.ref = "android-components" }
+mozilla-lib-fetch-httpurlconnection = { module = "org.mozilla.components:lib-fetch-httpurlconnection", version.ref = "android-components" }
+mozilla-support-appservices = { module = "org.mozilla.components:support-appservices", version.ref = "android-components" }
+mozilla-support-base = { module = "org.mozilla.components:support-base", version.ref = "android-components" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "android-gradle-plugin" }
+compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
