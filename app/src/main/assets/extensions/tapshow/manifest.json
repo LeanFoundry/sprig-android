@@ -1,0 +1,18 @@
+{
+  "manifest_version": 2,
+  "name": "Sprig page taps",
+  "version": "1.0",
+  "description": "Tells Sprig when a tap lands on a non-interactive part of the page, so the toolbar can be shown.",
+  "browser_specific_settings": { "gecko": { "id": "tapshow@sprig.app" } },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "all_frames": true,
+      "match_about_blank": true,
+      "run_at": "document_start"
+    }
+  ],
+  "background": { "scripts": ["background.js"] },
+  "permissions": ["nativeMessaging", "geckoViewAddons"]
+}
