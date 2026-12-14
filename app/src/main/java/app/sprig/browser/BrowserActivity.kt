@@ -377,11 +377,18 @@ class BrowserActivity : AppCompatActivity() {
         applyBarColors()
     }
 
+    override fun onMultiWindowModeChanged(isInMultiWindowMode: Boolean, newConfig: Configuration) {
+        super.onMultiWindowModeChanged(isInMultiWindowMode, newConfig)
+        applyScreenMode()
+    }
+
     /** Landscape full screen (R4) and page element full screen. */
     fun applyScreenMode() {
         val landscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
-        val systemFull = elementFullScreen ||
-            (landscape && settings.fullScreenLandscape) || (!landscape && settings.fullScreenPortrait)
+        // In split screen or a floating window the system bars belong to the desktop, so the full screen settings
+        // (and the immersive toolbar that comes with them) apply only when Sprig has the whole screen.
+        val systemFull = elementFullScreen || !isInMultiWindowMode &&
+            ((landscape && settings.fullScreenLandscape) || (!landscape && settings.fullScreenPortrait))
         val controller = WindowCompat.getInsetsController(window, window.decorView)
         controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         val changed = systemFull != systemFullScreen
