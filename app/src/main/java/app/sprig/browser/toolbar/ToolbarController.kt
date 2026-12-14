@@ -37,7 +37,7 @@ class ToolbarController(
     var enabled = true
         private set
 
-    /** In landscape immersive mode the bar appears only on request and never because the page is at its top. */
+    /** In landscape immersive mode the bar starts hidden and appears on a tap, an edge swipe or the page top. */
     var immersive = false
 
     private var offset = 0f
@@ -82,7 +82,7 @@ class ToolbarController(
         lastScrollY = y
         if (last == null || !enabled) return
         if (y <= 0.5f) {
-            if (!immersive) show(animate = true)
+            show(animate = true)
             return
         }
         if (pins.isNotEmpty() || android.os.SystemClock.uptimeMillis() < holdUntil) return
