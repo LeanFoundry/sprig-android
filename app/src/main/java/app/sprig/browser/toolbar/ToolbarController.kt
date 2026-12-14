@@ -37,6 +37,12 @@ class ToolbarController(
     var enabled = true
         private set
 
+    /**
+     * The keyboard is up for a page field. Gecko places the field just above the keyboard without knowing about a bar
+     * lifted onto it, so the bar stays hidden unless something pins it (address editing, find in page, popups).
+     */
+    private var keyboardShown = false
+
     /** In landscape immersive mode the bar starts hidden and appears on a tap, an edge swipe or the page top. */
     var immersive = false
 
@@ -85,7 +91,7 @@ class ToolbarController(
             show(animate = true)
             return
         }
-        if (pins.isNotEmpty() || android.os.SystemClock.uptimeMillis() < holdUntil) return
+        if (pins.isNotEmpty() || keyboardShown || android.os.SystemClock.uptimeMillis() < holdUntil) return
         val delta = y - last
         val next = when {
             delta > 0 -> min(height.toFloat(), offset + delta)
@@ -108,7 +114,8 @@ class ToolbarController(
     val pageScrolled get() = (lastScrollY ?: 0f) > 0.5f
 
     fun show(animate: Boolean = true) {
-        log("show immersive=$immersive pins=$pins")
+        log("show immersive=$immersive pins=$pins keyboard=$keyboardShown")
+        if (keyboardShown && pins.isEmpty()) return
         autoHideJob?.cancel()
         moveTo(0f, animate)
     }
@@ -154,6 +161,19 @@ class ToolbarController(
         autoHideJob?.cancel()
     }
 
+    fun setKeyboardShown(shown: Boolean) {
+        if (shown == keyboardShown) return
+        keyboardShown = shown
+        log("keyboard shown=$shown pins=$pins")
+        if (pins.isNotEmpty()) return
+        if (shown) {
+            autoHideJob?.cancel()
+            moveTo(height.toFloat(), animate = false)
+        } else if (!immersive && !pageScrolled) {
+            show()
+        }
+    }
+
     /** Keep the bar shown while the user works in it (address editing, menu, find in page, popups). */
     fun pin(reason: String) {
         pins.add(reason)
@@ -161,7 +181,8 @@ class ToolbarController(
     }
 
     fun unpin(reason: String) {
-        if (pins.remove(reason) && pins.isEmpty() && (pageScrolled || immersive)) scheduleAutoHide()
+        if (!pins.remove(reason) || pins.isNotEmpty()) return
+        if (keyboardShown) hide(animate = false) else if (pageScrolled || immersive) scheduleAutoHide()
     }
 
     private fun scheduleAutoHide() {

@@ -189,20 +189,24 @@ class BrowserActivity : AppCompatActivity() {
             val status = if (systemFullScreen) 0 else insets.getInsets(WindowInsetsCompat.Type.statusBars()).top
             navInset = if (systemFullScreen) 0 else insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
             val cutout = insets.getInsets(WindowInsetsCompat.Type.displayCutout())
+            // Edge to edge turns off adjustResize: the page must end at the keyboard, or Gecko lays it out behind it
+            // and a field fixed to the page bottom (a chat input) stays covered.
+            val ime = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
             engineView.asView().updateLayoutParams<FrameLayout.LayoutParams> {
                 topMargin = maxOf(status, if (systemFullScreen && !elementFullScreen) cutout.top else 0)
+                bottomMargin = ime
                 leftMargin = if (elementFullScreen) 0 else cutout.left
                 rightMargin = if (elementFullScreen) 0 else cutout.right
             }
             barView.updateLayoutParams<FrameLayout.LayoutParams> {
                 gravity = if (toolbar.atBottom) Gravity.BOTTOM else Gravity.TOP
                 topMargin = if (toolbar.atBottom) 0 else status
-                // Edge to edge turns off adjustResize: lift a bottom bar (find in page) above the keyboard. The bar
-                // pads itself for the navigation bar, which the keyboard covers.
-                val ime = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
+                // Lift a bottom bar (find in page) above the keyboard too. The bar pads itself for the navigation
+                // bar, which the keyboard covers.
                 bottomMargin = if (toolbar.atBottom) maxOf(0, ime - navInset) else 0
             }
             statusScrim.updateLayoutParams<FrameLayout.LayoutParams> { height = status }
+            toolbar.setKeyboardShown(insets.isVisible(WindowInsetsCompat.Type.ime()))
             insets
         }
         applyBarColors()
