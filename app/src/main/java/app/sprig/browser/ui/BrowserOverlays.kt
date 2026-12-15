@@ -7,6 +7,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import app.sprig.browser.AddressInput
 import app.sprig.browser.BrowserActivity
 import app.sprig.browser.Components
@@ -56,8 +58,10 @@ fun BrowserOverlays(activity: BrowserActivity, components: Components, ui: UiSta
             var bookmarked by remember { mutableStateOf(false) }
             val url = tab?.content?.url.orEmpty()
             LaunchedEffect(url) { bookmarked = url.isNotEmpty() && actions.isBookmarked(url) }
+            var appName by remember { mutableStateOf<String?>(null) }
+            LaunchedEffect(url) { appName = withContext(Dispatchers.IO) { actions.appFor(url) } }
             val host = AddressInput.host(url)
-            val model = remember(tab, extensions, bookmarked, change) {
+            val model = remember(tab, extensions, bookmarked, appName, change) {
                 MenuModel(
                     tab = tab,
                     bookmarked = bookmarked,
@@ -66,6 +70,7 @@ fun BrowserOverlays(activity: BrowserActivity, components: Components, ui: UiSta
                     tapToShowGlobal = settings.tapToShow && host.isNotEmpty(),
                     actions = actions.extensionActions(tab),
                     pinned = settings.pinnedActions,
+                    appName = appName,
                 )
             }
             MenuSheet(model, actions, onDismiss = { if (ui.overlay == Overlay.Menu) close() })

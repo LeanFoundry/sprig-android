@@ -13,6 +13,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Bookmarks
 import androidx.compose.material.icons.filled.Close
@@ -53,6 +54,7 @@ interface MenuActions {
     fun toggleBookmark()
     fun newTab(private: Boolean)
     fun findInPage()
+    fun openInApp()
     fun setDesktopSite(on: Boolean)
     fun setTapToShow(on: Boolean)
     fun open(overlay: Overlay)
@@ -68,6 +70,8 @@ data class MenuModel(
     val tapToShowGlobal: Boolean,
     val actions: List<Pair<WebExtensionState, Action>>,
     val pinned: List<String>,
+    /** Installed app that handles the page address, or null. */
+    val appName: String? = null,
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -109,6 +113,9 @@ fun MenuSheet(model: MenuModel, actions: MenuActions, onDismiss: () -> Unit) {
             HorizontalDivider()
             ListRow("New tab", icon = Icons.Filled.Add, onClick = { run { actions.newTab(false) } })
             ListRow("New private tab", icon = Icons.Filled.VisibilityOff, onClick = { run { actions.newTab(true) } })
+            model.appName?.let { app ->
+                ListRow("Open in $app", icon = Icons.AutoMirrored.Filled.OpenInNew, onClick = { run(actions::openInApp) })
+            }
             ListRow("Find in page", icon = Icons.Filled.FindInPage, onClick = { run(actions::findInPage) })
             SwitchRow("Desktop site", checked = model.desktopSite, onChange = { run { actions.setDesktopSite(it) } })
             if (model.tapToShowGlobal) {

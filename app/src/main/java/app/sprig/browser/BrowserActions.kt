@@ -106,6 +106,21 @@ class BrowserActions(
         ui.findInPage = true
     }
 
+    /** Name of the installed app that handles [url], such as Teams for a meeting link. Call off the main thread. */
+    fun appFor(url: String): String? {
+        if (!url.startsWith("http")) return null
+        val redirect = components.appLinksUseCases.appLinkRedirect(url)
+        return if (redirect.hasExternalApp()) redirect.appName ?: "app" else null
+    }
+
+    override fun openInApp() {
+        val url = tab?.content?.url ?: return
+        activity.lifecycleScope.launch {
+            val intent = withContext(Dispatchers.IO) { components.appLinksUseCases.appLinkRedirect(url).appIntent }
+            if (intent != null) components.appLinksUseCases.openAppLink(intent)
+        }
+    }
+
     fun find(text: String) {
         val session = tab?.engineState?.engineSession ?: return
         if (text.isEmpty()) session.clearFindMatches() else session.findAll(text)
