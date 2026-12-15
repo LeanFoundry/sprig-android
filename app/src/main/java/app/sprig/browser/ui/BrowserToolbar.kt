@@ -87,11 +87,11 @@ fun BrowserToolbar(
                     .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
                     .padding(horizontal = 4.dp),
             ) {
-                TabCount(model.tabCount, onBar, onTabs)
                 AddressPill(tab, onBar, Modifier.weight(1f), onAddress)
                 model.pinnedActions.forEach { (ext, action) ->
                     ActionButton(ext, action, onAction)
                 }
+                TabCount(model.tabCount, onBar, onTabs)
                 IconButton(onClick = onMenu) {
                     Icon(Icons.Filled.MoreVert, contentDescription = "Menu")
                 }
