@@ -476,17 +476,12 @@ class BrowserActivity : AppCompatActivity() {
                 if (uri.scheme == "content" && intent.type != "application/pdf") {
                     val type = intent.type
                     lifecycleScope.launch {
-                        val page = withContext(Dispatchers.IO) { SharedFiles.read(applicationContext, uri, type) }
-                        val bytes = page?.text?.toByteArray(Charsets.UTF_8)
-                        when {
-                            page == null || bytes == null -> actions.openInNewTab(uri.toString())
-                            // Base64 adds a third; Gecko drops data: URLs of a few MB.
-                            bytes.size / 3 * 4 < MAX_DATA_URL -> {
-                                val id = components.tabsUseCases.addTab("about:blank", selectTab = true)
-                                components.sessionUseCases.loadData(page.text, page.mimeType, "base64", id)
+                        val url = withContext(Dispatchers.IO) {
+                            SharedFiles.read(applicationContext, uri, type)?.let { page ->
+                                LocalPages.publish(page.text.toByteArray(Charsets.UTF_8), page.mimeType, page.name)
                             }
-                            else -> actions.openInNewTab(LocalPages.publish(bytes, page.mimeType, page.name))
                         }
+                        actions.openInNewTab(url ?: uri.toString())
                     }
                 } else {
                     actions.openInNewTab(uri.toString())
@@ -513,8 +508,6 @@ class BrowserActivity : AppCompatActivity() {
     companion object {
         private const val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
         private const val WRAP = ViewGroup.LayoutParams.WRAP_CONTENT
-        /** Largest data: URL for shared files; 1.26 MB loaded on the emulator, 3.5 MB did not. */
-        private const val MAX_DATA_URL = 1024 * 1024
         const val EDGE_ZONE_DP = 24
         const val EDGE_SWIPE_DP = 16
     }

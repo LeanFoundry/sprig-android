@@ -1,5 +1,6 @@
 package app.sprig.browser
 
+import java.net.URLDecoder
 import java.net.URLEncoder
 
 /** Turns what the user typed in the address field into a URL to load. Pure so it can be unit tested. */
@@ -73,8 +74,8 @@ object AddressInput {
     }
 
     /**
-     * [url] shortened for text fields. A data: URL can hold a whole page (shared HTML files load
-     * that way); laying out a megabyte of text freezes the UI thread.
+     * [url] shortened for text fields. A data: URL can hold a whole page; laying out a megabyte
+     * of text freezes the UI thread.
      */
     fun display(url: String): String = when {
         url.length <= MAX_DISPLAY -> url
@@ -83,6 +84,12 @@ object AddressInput {
     }
 
     private const val MAX_DISPLAY = 2000
+
+    private val LOCAL_FILE = Regex("""^http://127\.0\.0\.1:\d+/[0-9a-f]{32}/([^/?#]+)$""")
+
+    /** The file name of a shared file that [LocalPages] serves, or null for other URLs. */
+    fun localFileName(url: String): String? =
+        LOCAL_FILE.find(url)?.groupValues?.get(1)?.let { runCatching { URLDecoder.decode(it, "UTF-8") }.getOrNull() }
 
     /** Host for display and per-site settings, without "www.". */
     fun host(url: String?): String {

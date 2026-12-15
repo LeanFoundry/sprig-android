@@ -1,46 +1,69 @@
 package app.sprig.browser
 
+import android.content.Context
 import android.net.Uri
 import java.io.BufferedReader
+import java.io.File
 import java.io.InputStreamReader
 import java.net.InetAddress
 import java.net.ServerSocket
 import java.net.Socket
 import java.security.SecureRandom
+import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
 
 /**
- * Serves shared files too large for a data: URL from http://127.0.0.1 on a random port.
+ * Serves HTML files shared from other apps at http://127.0.0.1.
  *
- * Gecko drops data: URLs of a few MB (a 2.6 MB page, 3.5 MB as base64, left the tab blank). Each
- * page gets an unguessable path, so other apps on the device can't read it. Pages live in memory
- * until Sprig's process ends; the server keeps the newest [MAX_PAGES].
+ * GeckoView can't read content:// HTML, and it drops data: URLs of a few MB (a 2.6 MB page left
+ * the tab at about:blank). Sprig copies each file to its own storage and serves it under an
+ * unguessable path, so other apps on the device can't read it. The fixed [PORT] lets restored
+ * tabs load again after a restart; copies older than [MAX_AGE_MS] are deleted.
  */
 object LocalPages {
-    private const val MAX_PAGES = 4
+    private const val PORT = 47231
+    private val MAX_AGE_MS = TimeUnit.DAYS.toMillis(1)
+    private val TOKEN = Regex("[0-9a-f]{32}")
 
-    private class Entry(val bytes: ByteArray, val contentType: String)
-
-    private val pages = object : LinkedHashMap<String, Entry>(MAX_PAGES, 0.75f, true) {
-        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Entry>) = size > MAX_PAGES
-    }
+    private lateinit var dir: File
     private var server: ServerSocket? = null
     private val random = SecureRandom()
 
-    /** Returns the URL that serves [bytes]; [name] becomes the last path segment. */
+    /** Deletes expired copies and starts serving the rest, so restored tabs load. */
+    @Synchronized
+    fun init(context: Context) {
+        dir = File(context.filesDir, "shared").apply { mkdirs() }
+        prune()
+        if (!dir.list().isNullOrEmpty()) start()
+        thread(name = "LocalPages-prune", isDaemon = true) {
+            while (true) {
+                Thread.sleep(TimeUnit.HOURS.toMillis(1))
+                prune()
+            }
+        }
+    }
+
+    /** Stores [bytes] and returns the URL that serves them; [name] becomes the last path segment. */
     @Synchronized
     fun publish(bytes: ByteArray, contentType: String, name: String): String {
-        val socket = server ?: start()
+        prune()
         val token = ByteArray(16).also(random::nextBytes).joinToString("") { "%02x".format(it) }
-        pages[token] = Entry(bytes, contentType)
+        File(dir, token).writeBytes(bytes)
+        File(dir, "$token.type").writeText(contentType)
+        val socket = server ?: start()
         return "http://127.0.0.1:${socket.localPort}/$token/${Uri.encode(name)}"
     }
 
     @Synchronized
-    private fun find(token: String): Entry? = pages[token]
+    private fun prune() {
+        val cutoff = System.currentTimeMillis() - MAX_AGE_MS
+        dir.listFiles()?.filter { it.lastModified() < cutoff }?.forEach { it.delete() }
+    }
 
     private fun start(): ServerSocket {
-        val socket = ServerSocket(0, 16, InetAddress.getByName("127.0.0.1"))
+        val loopback = InetAddress.getByName("127.0.0.1")
+        // Another app may hold the port; pages then still load, but not after a restart.
+        val socket = try { ServerSocket(PORT, 16, loopback) } catch (e: Exception) { ServerSocket(0, 16, loopback) }
         server = socket
         thread(name = "LocalPages", isDaemon = true) {
             while (true) {
@@ -59,19 +82,21 @@ object LocalPages {
             while (!reader.readLine().isNullOrEmpty()) Unit // Skip headers.
             val parts = request.split(' ')
             val method = parts.getOrNull(0)
-            val token = parts.getOrNull(1)?.removePrefix("/")?.substringBefore('/')
-            val entry = token?.let(::find)
+            val token = parts.getOrNull(1)?.removePrefix("/")?.substringBefore('/')?.takeIf { TOKEN.matches(it) }
+            val file = token?.let { File(dir, it) }?.takeIf { it.isFile }
+            val type = token?.let { File(dir, "$it.type") }?.takeIf { it.isFile }?.readText()
             val out = client.getOutputStream()
-            if (entry == null || (method != "GET" && method != "HEAD")) {
+            if (file == null || type == null || (method != "GET" && method != "HEAD")) {
                 out.write("HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".toByteArray())
             } else {
+                val bytes = file.readBytes()
                 val head = "HTTP/1.1 200 OK\r\n" +
-                    "Content-Type: ${entry.contentType}\r\n" +
-                    "Content-Length: ${entry.bytes.size}\r\n" +
+                    "Content-Type: $type\r\n" +
+                    "Content-Length: ${bytes.size}\r\n" +
                     "Cache-Control: no-store\r\n" +
                     "Connection: close\r\n\r\n"
                 out.write(head.toByteArray(Charsets.ISO_8859_1))
-                if (method == "GET") out.write(entry.bytes)
+                if (method == "GET") out.write(bytes)
             }
             out.flush()
         } catch (e: Exception) {

@@ -40,6 +40,9 @@ class SprigApplication : Application() {
         // GeckoView child processes run this class too; they must never create a runtime.
         if (!isMainProcess()) return
 
+        // Before restoring tabs, which may load shared files from it.
+        LocalPages.init(this)
+
         components.engine.warmUp()
         restoreTabs()
         // AC leaves loading the saved download list to the app.

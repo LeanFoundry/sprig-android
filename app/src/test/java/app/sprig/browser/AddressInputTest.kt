@@ -52,6 +52,13 @@ class AddressInputTest {
         assertEquals("", AddressInput.host(null))
     }
 
+    @Test fun localFileNameNamesSharedFiles() {
+        val token = "0123456789abcdef0123456789abcdef"
+        assertEquals("My doc+1.html", AddressInput.localFileName("http://127.0.0.1:47231/$token/My%20doc%2B1.html"))
+        assertEquals(null, AddressInput.localFileName("http://127.0.0.1:8080/app/index.html"))
+        assertEquals(null, AddressInput.localFileName("https://example.com/$token/a.html"))
+    }
+
     @Test
     fun `isAddress tells addresses from searches`() {
         assertTrue(AddressInput.isAddress("example.com"))

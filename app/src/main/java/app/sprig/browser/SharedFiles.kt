@@ -13,8 +13,7 @@ import java.nio.charset.CodingErrorAction
  *
  * GeckoView only reads content:// URIs that hold a PDF, so an HTML file from WhatsApp or a file
  * manager shows "File Not Found". Android Components refuses file:// loads, so a cache copy
- * doesn't help either. Sprig reads the file itself and loads the text as a data: URL, or from
- * [LocalPages] when the URL would be too long for Gecko.
+ * doesn't help either. Sprig reads the file itself and serves the text from [LocalPages].
  */
 object SharedFiles {
     private const val MAX_BYTES = 32 * 1024 * 1024
