@@ -46,9 +46,11 @@ import app.sprig.browser.ui.Overlay
 import app.sprig.browser.ui.SprigTheme
 import app.sprig.browser.ui.UiState
 import app.sprig.browser.ui.isDark
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import mozilla.components.browser.state.selector.selectedTab
 import mozilla.components.browser.thumbnails.BrowserThumbnails
 import mozilla.components.concept.engine.EngineView
@@ -469,7 +471,23 @@ class BrowserActivity : AppCompatActivity() {
     private fun handleIntent(intent: Intent?) {
         intent ?: return
         when (intent.action) {
-            Intent.ACTION_VIEW -> intent.dataString?.let { actions.openInNewTab(it) }
+            Intent.ACTION_VIEW -> {
+                val uri = intent.data ?: return
+                if (uri.scheme == "content" && intent.type != "application/pdf") {
+                    val type = intent.type
+                    lifecycleScope.launch {
+                        val page = withContext(Dispatchers.IO) { SharedFiles.read(applicationContext, uri, type) }
+                        if (page == null) {
+                            actions.openInNewTab(uri.toString())
+                        } else {
+                            val id = components.tabsUseCases.addTab("about:blank", selectTab = true)
+                            components.sessionUseCases.loadData(page.text, page.mimeType, "base64", id)
+                        }
+                    }
+                } else {
+                    actions.openInNewTab(uri.toString())
+                }
+            }
             Intent.ACTION_SEND -> intent.getStringExtra(Intent.EXTRA_TEXT)?.let { actions.openInNewTab(actions.toUrl(it)) }
             Intent.ACTION_WEB_SEARCH, Intent.ACTION_SEARCH ->
                 intent.getStringExtra("query")?.let { actions.openInNewTab(actions.toUrl(it)) }
