@@ -1,5 +1,6 @@
 package app.sprig.browser.ui
 
+import app.sprig.browser.AddressInput
 import android.graphics.Bitmap
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
@@ -141,7 +142,7 @@ private fun TabCard(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             Text(
-                tab.content.title.ifBlank { tab.content.url },
+                tab.content.title.ifBlank { AddressInput.display(tab.content.url) },
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 fontSize = 13.sp,

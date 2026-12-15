@@ -155,7 +155,10 @@ private suspend fun buildSuggestions(
     val needle = q.lowercase()
     state.tabs.filter {
         it.content.url.lowercase().contains(needle) || it.content.title.lowercase().contains(needle)
-    }.take(3).forEach { out += Suggestion(it.content.title.ifBlank { it.content.url }, it.content.url, Suggestion.Kind.TAB, it.id) }
+    }.take(3).forEach {
+        val shown = AddressInput.display(it.content.url)
+        out += Suggestion(it.content.title.ifBlank { shown }, shown, Suggestion.Kind.TAB, it.id)
+    }
     val seen = out.map { it.url }.toMutableSet()
     bookmarks.searchBookmarks(q, 5).getOrNull().orEmpty().forEach { b ->
         val url = b.url ?: return@forEach

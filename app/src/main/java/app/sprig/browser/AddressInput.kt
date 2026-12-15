@@ -72,6 +72,18 @@ object AddressInput {
         return if (kept.isEmpty()) base + fragment else base + "?" + kept.joinToString("&") + fragment
     }
 
+    /**
+     * [url] shortened for text fields. A data: URL can hold a whole page (shared HTML files load
+     * that way); laying out a megabyte of text freezes the UI thread.
+     */
+    fun display(url: String): String = when {
+        url.length <= MAX_DISPLAY -> url
+        url.startsWith("data:", ignoreCase = true) -> url.substringBefore(',').take(MAX_DISPLAY) + ",…"
+        else -> url.take(MAX_DISPLAY) + "…"
+    }
+
+    private const val MAX_DISPLAY = 2000
+
     /** Host for display and per-site settings, without "www.". */
     fun host(url: String?): String {
         if (url == null) return ""

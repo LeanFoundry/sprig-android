@@ -148,7 +148,7 @@ private fun AddressPill(tab: TabSessionState?, color: Color, modifier: Modifier,
     // While a page loads its address matters more than the old title.
     val text = when {
         url.isEmpty() || url == "about:blank" -> "Search or enter address"
-        loading || title.isBlank() -> host.ifEmpty { url }
+        loading || title.isBlank() -> host.ifEmpty { AddressInput.display(url) }
         else -> title
     }
     val secure = tab?.content?.securityInfo?.isSecure == true

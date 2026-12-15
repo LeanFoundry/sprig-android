@@ -1,5 +1,6 @@
 package app.sprig.browser.ui
 
+import app.sprig.browser.AddressInput
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -76,7 +77,7 @@ fun BrowserToolbarHost(activity: BrowserActivity, components: Components, ui: Ui
                     activity.thumbnails.requestScreenshot("tabs")
                     ui.overlay = Overlay.Tabs
                 },
-                onAddress = { ui.overlay = Overlay.EditAddress(tab?.content?.url?.takeIf { it != "about:blank" }.orEmpty()) },
+                onAddress = { ui.overlay = Overlay.EditAddress(tab?.content?.url?.takeIf { it != "about:blank" }?.let(AddressInput::display).orEmpty()) },
                 onMenu = { ui.overlay = Overlay.Menu },
                 onAction = { ext, action -> activity.actions.runAction(ext, action) },
             )
