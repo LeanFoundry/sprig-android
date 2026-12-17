@@ -60,11 +60,14 @@ android {
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
+            // Debug builds are only for testing: x86_64 for the emulator; -PdebugAbi=arm64-v8a for a phone.
+            ndk { abiFilters += providers.gradleProperty("debugAbi").getOrElse("x86_64") }
         }
         release {
             isMinifyEnabled = true
             signingConfig = signingConfigs.findByName("release")
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            ndk { abiFilters += "arm64-v8a" }
         }
     }
 
@@ -72,15 +75,6 @@ android {
     // the APK download from GitHub, at the cost of extracting the libraries on install.
     packaging {
         jniLibs { useLegacyPackaging = true }
-    }
-
-    splits {
-        abi {
-            isEnable = true
-            reset()
-            include("arm64-v8a", "armeabi-v7a", "x86_64")
-            isUniversalApk = false
-        }
     }
 }
 
