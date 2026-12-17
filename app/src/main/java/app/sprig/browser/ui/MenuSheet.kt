@@ -20,6 +20,8 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.FindInPage
+import androidx.compose.material.icons.filled.Fullscreen
+import androidx.compose.material.icons.filled.FullscreenExit
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.filled.Remove
@@ -81,9 +83,8 @@ data class MenuModel(
     val appName: String? = null,
     /** Page text zoom in percent; one of [Settings.ZOOM_STEPS]. */
     val zoom: Int = 100,
-    /** Full screen setting for the current orientation; null hides the switch (split screen). */
+    /** Full screen setting for the current orientation; null hides the button (split screen). */
     val fullScreen: Boolean? = null,
-    val landscape: Boolean = false,
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -130,12 +131,7 @@ fun MenuSheet(model: MenuModel, actions: MenuActions, onDismiss: () -> Unit) {
             }
             ListRow("Find in page", icon = Icons.Filled.FindInPage, onClick = { run(actions::findInPage) })
             SwitchRow("Desktop site", checked = model.desktopSite, onChange = { run { actions.setDesktopSite(it) } })
-            ZoomRow(model.zoom, actions::setZoom)
-            model.fullScreen?.let { on ->
-                SwitchRow("Full screen", if (model.landscape) "In landscape" else "In portrait", on) {
-                    run { actions.setFullScreen(it) }
-                }
-            }
+            ZoomRow(model.zoom, actions::setZoom, model.fullScreen) { on -> run { actions.setFullScreen(on) } }
             if (model.tapToShowGlobal) {
                 SwitchRow(
                     "Tap shows toolbar on this site",
@@ -180,9 +176,12 @@ fun MenuSheet(model: MenuModel, actions: MenuActions, onDismiss: () -> Unit) {
     }
 }
 
-/** Steps the zoom level through [Settings.ZOOM_STEPS]; the percentage resets it to 100%. Keeps the menu open. */
+/**
+ * Steps the zoom level through [Settings.ZOOM_STEPS]; the percentage resets it to 100%. Keeps the menu open.
+ * The last button toggles full screen for the current orientation; null [fullScreen] hides it.
+ */
 @Composable
-private fun ZoomRow(percent: Int, onChange: (Int) -> Unit) {
+private fun ZoomRow(percent: Int, onChange: (Int) -> Unit, fullScreen: Boolean?, onFullScreen: (Boolean) -> Unit) {
     val steps = Settings.ZOOM_STEPS
     val i = steps.indexOf(percent).takeIf { it >= 0 } ?: steps.indexOf(100)
     ListRow(
@@ -196,6 +195,14 @@ private fun ZoomRow(percent: Int, onChange: (Int) -> Unit) {
                 TextButton(onClick = { onChange(100) }, enabled = percent != 100) { Text("$percent%") }
                 IconButton(onClick = { onChange(steps[i + 1]) }, enabled = i < steps.lastIndex) {
                     Icon(Icons.Filled.Add, "Zoom in")
+                }
+                if (fullScreen != null) {
+                    IconButton(onClick = { onFullScreen(!fullScreen) }) {
+                        Icon(
+                            if (fullScreen) Icons.Filled.FullscreenExit else Icons.Filled.Fullscreen,
+                            if (fullScreen) "Exit full screen" else "Full screen",
+                        )
+                    }
                 }
             }
         },

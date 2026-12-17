@@ -1,6 +1,5 @@
 package app.sprig.browser.ui
 
-import android.content.res.Configuration
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -76,7 +75,6 @@ fun BrowserOverlays(activity: BrowserActivity, components: Components, ui: UiSta
                     appName = appName,
                     zoom = settings.zoomPercent,
                     fullScreen = activity.fullScreenSetting,
-                    landscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE,
                 )
             }
             MenuSheet(model, actions, onDismiss = { if (ui.overlay == Overlay.Menu) close() })
