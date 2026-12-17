@@ -66,7 +66,25 @@ class Components(private val context: Context, val appScope: CoroutineScope) {
             supportMultipleWindows = true,
             getDesktopMode = { false },
         )
-        GeckoEngine(context, defaults, runtime).also { WebCompatFeature.install(it) }
+        GeckoEngine(context, defaults, runtime).also {
+            WebCompatFeature.install(it)
+            applyZoom(it)
+        }
+    }
+
+    /**
+     * Applies the menu's zoom level to page text in every tab. GeckoView has no page zoom, so this scales text on top
+     * of the system font size; at 100% Gecko follows the system font size by itself.
+     */
+    fun applyZoom(target: Engine = engine) {
+        val percent = settings.zoomPercent
+        if (percent == 100) {
+            target.settings.automaticFontSizeAdjustment = true
+        } else {
+            // Gecko rejects a manual factor while automatic adjustment is on, so switch it off first.
+            target.settings.automaticFontSizeAdjustment = false
+            target.settings.fontSizeFactor = context.resources.configuration.fontScale * percent / 100f
+        }
     }
 
     val client by lazy { GeckoViewFetchClient(context, runtime) }

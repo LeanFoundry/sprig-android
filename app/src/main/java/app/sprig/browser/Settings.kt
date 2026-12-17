@@ -96,6 +96,14 @@ class Settings(context: Context) {
         get() = bool("force_zoom", false)
         set(v) = setBool("force_zoom", v)
 
+    /** Page text size in percent of the system font size; one of [ZOOM_STEPS]. */
+    var zoomPercent: Int
+        get() = prefs.getInt("zoom_percent", 100).takeIf { it in ZOOM_STEPS } ?: 100
+        set(v) {
+            prefs.edit { putInt("zoom_percent", v) }
+            _changes.value++
+        }
+
     var restoreSession: Boolean
         get() = bool("restore_session", true)
         set(v) = setBool("restore_session", v)
@@ -130,6 +138,7 @@ class Settings(context: Context) {
     companion object {
         const val DEFAULT_SEARCH_URL = "https://www.google.com/search?q=%s"
         const val MAX_PINNED_ACTIONS = 2
+        val ZOOM_STEPS = listOf(50, 67, 75, 80, 90, 100, 110, 125, 150, 175, 200, 250, 300)
         val DEFAULT_SITE_SEARCH = listOf(
             SiteSearch("w", "https://en.wikipedia.org/w/index.php?search=%s"),
             SiteSearch("yt", "https://www.youtube.com/results?search_query=%s"),

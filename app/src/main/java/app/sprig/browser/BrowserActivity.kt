@@ -381,6 +381,8 @@ class BrowserActivity : AppCompatActivity() {
         super.onConfigurationChanged(newConfig)
         applyScreenMode()
         applyBarColors()
+        // The zoom level multiplies the system font size, which may have changed.
+        components.applyZoom()
     }
 
     override fun onMultiWindowModeChanged(isInMultiWindowMode: Boolean, newConfig: Configuration) {

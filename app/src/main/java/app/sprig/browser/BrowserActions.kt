@@ -156,6 +156,11 @@ class BrowserActions(
         settings.tapDisabledHosts = if (on) settings.tapDisabledHosts - host else settings.tapDisabledHosts + host
     }
 
+    override fun setZoom(percent: Int) {
+        settings.zoomPercent = percent
+        components.applyZoom()
+    }
+
     override fun open(overlay: Overlay) {
         ui.overlay = overlay
     }

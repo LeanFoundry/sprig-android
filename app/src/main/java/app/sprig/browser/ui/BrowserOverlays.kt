@@ -71,6 +71,7 @@ fun BrowserOverlays(activity: BrowserActivity, components: Components, ui: UiSta
                     actions = actions.extensionActions(tab),
                     pinned = settings.pinnedActions,
                     appName = appName,
+                    zoom = settings.zoomPercent,
                 )
             }
             MenuSheet(model, actions, onDismiss = { if (ui.overlay == Overlay.Menu) close() })

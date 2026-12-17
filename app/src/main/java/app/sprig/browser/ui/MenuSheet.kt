@@ -22,6 +22,8 @@ import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.FindInPage
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.PushPin
+import androidx.compose.material.icons.filled.Remove
+import androidx.compose.material.icons.filled.ZoomIn
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Share
@@ -35,8 +37,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import app.sprig.browser.Settings
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.unit.dp
@@ -57,6 +62,7 @@ interface MenuActions {
     fun openInApp()
     fun setDesktopSite(on: Boolean)
     fun setTapToShow(on: Boolean)
+    fun setZoom(percent: Int)
     fun open(overlay: Overlay)
     fun runAction(ext: WebExtensionState, action: Action)
     fun togglePinned(extId: String)
@@ -72,6 +78,8 @@ data class MenuModel(
     val pinned: List<String>,
     /** Installed app that handles the page address, or null. */
     val appName: String? = null,
+    /** Page text zoom in percent; one of [Settings.ZOOM_STEPS]. */
+    val zoom: Int = 100,
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -118,6 +126,7 @@ fun MenuSheet(model: MenuModel, actions: MenuActions, onDismiss: () -> Unit) {
             }
             ListRow("Find in page", icon = Icons.Filled.FindInPage, onClick = { run(actions::findInPage) })
             SwitchRow("Desktop site", checked = model.desktopSite, onChange = { run { actions.setDesktopSite(it) } })
+            ZoomRow(model.zoom, actions::setZoom)
             if (model.tapToShowGlobal) {
                 SwitchRow(
                     "Tap shows toolbar on this site",
@@ -160,4 +169,26 @@ fun MenuSheet(model: MenuModel, actions: MenuActions, onDismiss: () -> Unit) {
             ListRow("Settings", icon = Icons.Filled.Settings, onClick = { run { actions.open(Overlay.Settings) } })
         }
     }
+}
+
+/** Steps the zoom level through [Settings.ZOOM_STEPS]; the percentage resets it to 100%. Keeps the menu open. */
+@Composable
+private fun ZoomRow(percent: Int, onChange: (Int) -> Unit) {
+    val steps = Settings.ZOOM_STEPS
+    val i = steps.indexOf(percent).takeIf { it >= 0 } ?: steps.indexOf(100)
+    ListRow(
+        title = "Zoom",
+        icon = Icons.Filled.ZoomIn,
+        trailing = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = { onChange(steps[i - 1]) }, enabled = i > 0) {
+                    Icon(Icons.Filled.Remove, "Zoom out")
+                }
+                TextButton(onClick = { onChange(100) }, enabled = percent != 100) { Text("$percent%") }
+                IconButton(onClick = { onChange(steps[i + 1]) }, enabled = i < steps.lastIndex) {
+                    Icon(Icons.Filled.Add, "Zoom in")
+                }
+            }
+        },
+    )
 }
