@@ -1,5 +1,6 @@
 package app.sprig.browser.ui
 
+import android.content.res.Configuration
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -7,6 +8,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalConfiguration
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import app.sprig.browser.AddressInput
@@ -61,7 +63,8 @@ fun BrowserOverlays(activity: BrowserActivity, components: Components, ui: UiSta
             var appName by remember { mutableStateOf<String?>(null) }
             LaunchedEffect(url) { appName = withContext(Dispatchers.IO) { actions.appFor(url) } }
             val host = AddressInput.host(url)
-            val model = remember(tab, extensions, bookmarked, appName, change) {
+            val configuration = LocalConfiguration.current
+            val model = remember(tab, extensions, bookmarked, appName, change, configuration) {
                 MenuModel(
                     tab = tab,
                     bookmarked = bookmarked,
@@ -72,6 +75,8 @@ fun BrowserOverlays(activity: BrowserActivity, components: Components, ui: UiSta
                     pinned = settings.pinnedActions,
                     appName = appName,
                     zoom = settings.zoomPercent,
+                    fullScreen = activity.fullScreenSetting,
+                    landscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE,
                 )
             }
             MenuSheet(model, actions, onDismiss = { if (ui.overlay == Overlay.Menu) close() })

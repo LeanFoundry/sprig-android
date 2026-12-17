@@ -63,6 +63,7 @@ interface MenuActions {
     fun setDesktopSite(on: Boolean)
     fun setTapToShow(on: Boolean)
     fun setZoom(percent: Int)
+    fun setFullScreen(on: Boolean)
     fun open(overlay: Overlay)
     fun runAction(ext: WebExtensionState, action: Action)
     fun togglePinned(extId: String)
@@ -80,6 +81,9 @@ data class MenuModel(
     val appName: String? = null,
     /** Page text zoom in percent; one of [Settings.ZOOM_STEPS]. */
     val zoom: Int = 100,
+    /** Full screen setting for the current orientation; null hides the switch (split screen). */
+    val fullScreen: Boolean? = null,
+    val landscape: Boolean = false,
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -127,6 +131,11 @@ fun MenuSheet(model: MenuModel, actions: MenuActions, onDismiss: () -> Unit) {
             ListRow("Find in page", icon = Icons.Filled.FindInPage, onClick = { run(actions::findInPage) })
             SwitchRow("Desktop site", checked = model.desktopSite, onChange = { run { actions.setDesktopSite(it) } })
             ZoomRow(model.zoom, actions::setZoom)
+            model.fullScreen?.let { on ->
+                SwitchRow("Full screen", if (model.landscape) "In landscape" else "In portrait", on) {
+                    run { actions.setFullScreen(it) }
+                }
+            }
             if (model.tapToShowGlobal) {
                 SwitchRow(
                     "Tap shows toolbar on this site",

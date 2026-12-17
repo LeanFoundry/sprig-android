@@ -161,6 +161,8 @@ class BrowserActions(
         components.applyZoom()
     }
 
+    override fun setFullScreen(on: Boolean) = activity.setFullScreen(on)
+
     override fun open(overlay: Overlay) {
         ui.overlay = overlay
     }

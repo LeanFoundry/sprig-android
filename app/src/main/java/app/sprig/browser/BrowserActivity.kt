@@ -390,9 +390,23 @@ class BrowserActivity : AppCompatActivity() {
         applyScreenMode()
     }
 
+    private val landscape get() = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+
+    /** The full screen setting for the current orientation, as the menu shows it; null in split screen. */
+    val fullScreenSetting: Boolean?
+        get() = when {
+            isInMultiWindowMode -> null
+            landscape -> settings.fullScreenLandscape
+            else -> settings.fullScreenPortrait
+        }
+
+    fun setFullScreen(on: Boolean) {
+        if (landscape) settings.fullScreenLandscape = on else settings.fullScreenPortrait = on
+        applyScreenMode()
+    }
+
     /** Landscape full screen (R4) and page element full screen. */
     fun applyScreenMode() {
-        val landscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
         // In split screen or a floating window the system bars belong to the desktop, so the full screen settings
         // (and the immersive toolbar that comes with them) apply only when Sprig has the whole screen.
         val systemFull = elementFullScreen || !isInMultiWindowMode &&
