@@ -230,14 +230,6 @@ fun AddonDetailScreen(activity: BrowserActivity, components: Components, addonId
             SwitchRow("Run in private tabs", null, a.isAllowedInPrivateBrowsing()) { on ->
                 manager.setAddonAllowedInPrivateBrowsing(a, on, onSuccess = { reloads++ }, onError = failed)
             }
-            val ext = extensions[a.id]
-            if (ext?.browserAction != null) {
-                val pinned = components.settings.pinnedActions
-                SwitchRow("Button in the toolbar", "Up to 2 add-ons; the rest are in ⋮", a.id in pinned) {
-                    activity.actions.togglePinned(a.id)
-                    reloads++
-                }
-            }
             val options = a.installedState?.optionsPageUrl
             if (!options.isNullOrEmpty()) {
                 ListRow("Settings", "Opens the add-on's settings in a tab", onClick = {

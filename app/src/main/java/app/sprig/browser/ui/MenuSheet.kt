@@ -1,5 +1,6 @@
 package app.sprig.browser.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -13,6 +14,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Bookmarks
@@ -37,16 +39,23 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import app.sprig.browser.Settings
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import mozilla.components.browser.state.state.TabSessionState
 import mozilla.components.browser.state.state.WebExtensionState
 import mozilla.components.concept.engine.webextension.Action
@@ -96,7 +105,13 @@ fun MenuSheet(model: MenuModel, actions: MenuActions, onDismiss: () -> Unit) {
         block()
     }
     val content = model.tab?.content
+    var extensionsPage by remember { mutableStateOf(false) }
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet) {
+        if (extensionsPage) {
+            BackHandler { extensionsPage = false }
+            ExtensionsPage(model, actions, onBack = { extensionsPage = false }, run = ::run)
+            return@ModalBottomSheet
+        }
         Column(Modifier.navigationBarsPadding().verticalScroll(rememberScrollState())) {
             Row(
                 horizontalArrangement = Arrangement.SpaceEvenly,
@@ -140,31 +155,12 @@ fun MenuSheet(model: MenuModel, actions: MenuActions, onDismiss: () -> Unit) {
                 )
             }
             if (model.actions.isNotEmpty()) {
-                HorizontalDivider()
-                model.actions.forEach { (ext, action) ->
-                    val icon = rememberActionIcon(action)
-                    val pinned = ext.id in model.pinned
-                    ListRow(
-                        title = action.title ?: ext.name ?: ext.id,
-                        subtitle = action.badgeText?.takeIf { it.isNotEmpty() },
-                        leading = {
-                            if (icon != null) {
-                                Image(icon.asImageBitmap(), null, Modifier.size(22.dp))
-                            } else {
-                                Icon(Icons.Filled.Extension, null, Modifier.size(22.dp))
-                            }
-                        },
-                        trailing = {
-                            IconButton(onClick = { actions.togglePinned(ext.id) }) {
-                                Icon(
-                                    if (pinned) Icons.Filled.PushPin else Icons.Outlined.PushPin,
-                                    if (pinned) "Unpin from toolbar" else "Pin to toolbar",
-                                )
-                            }
-                        },
-                        onClick = { run { actions.runAction(ext, action) } },
-                    )
-                }
+                ListRow(
+                    "Extensions",
+                    icon = Icons.Filled.Extension,
+                    trailing = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null) },
+                    onClick = { extensionsPage = true },
+                )
             }
             HorizontalDivider()
             ListRow("Bookmarks", icon = Icons.Filled.Bookmarks, onClick = { run { actions.open(Overlay.Bookmarks) } })
@@ -172,6 +168,48 @@ fun MenuSheet(model: MenuModel, actions: MenuActions, onDismiss: () -> Unit) {
             ListRow("Downloads", icon = Icons.Filled.Download, onClick = { run { actions.open(Overlay.Downloads) } })
             ListRow("Add-ons", icon = Icons.Filled.Extension, onClick = { run { actions.open(Overlay.Addons) } })
             ListRow("Settings", icon = Icons.Filled.Settings, onClick = { run { actions.open(Overlay.Settings) } })
+        }
+    }
+}
+
+/** The enabled add-ons' buttons. A tap runs one; the pin puts its button in the toolbar. */
+@Composable
+private fun ExtensionsPage(model: MenuModel, actions: MenuActions, onBack: () -> Unit, run: (() -> Unit) -> Unit) {
+    Column(Modifier.navigationBarsPadding().verticalScroll(rememberScrollState())) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 4.dp)) {
+            IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back to menu") }
+            Text("Extensions", fontSize = 18.sp, fontWeight = FontWeight.Medium)
+        }
+        Text(
+            "Pinned extensions get a toolbar button, up to ${Settings.MAX_PINNED_ACTIONS}.",
+            fontSize = 13.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+        )
+        HorizontalDivider()
+        model.actions.forEach { (ext, action) ->
+            val icon = rememberActionIcon(action)
+            val pinned = ext.id in model.pinned
+            ListRow(
+                title = action.title ?: ext.name ?: ext.id,
+                subtitle = action.badgeText?.takeIf { it.isNotEmpty() },
+                leading = {
+                    if (icon != null) {
+                        Image(icon.asImageBitmap(), null, Modifier.size(22.dp))
+                    } else {
+                        Icon(Icons.Filled.Extension, null, Modifier.size(22.dp))
+                    }
+                },
+                trailing = {
+                    IconButton(onClick = { actions.togglePinned(ext.id) }) {
+                        Icon(
+                            if (pinned) Icons.Filled.PushPin else Icons.Outlined.PushPin,
+                            if (pinned) "Unpin from toolbar" else "Pin to toolbar",
+                        )
+                    }
+                },
+                onClick = { run { actions.runAction(ext, action) } },
+            )
         }
     }
 }
