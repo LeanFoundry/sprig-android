@@ -62,6 +62,7 @@ class Components(private val context: Context, val appScope: CoroutineScope) {
             requestInterceptor = AppRequestInterceptor(context),
             preferredColorScheme = colorScheme(settings.theme),
             remoteDebuggingEnabled = settings.remoteDebugging,
+            forceUserScalableContent = settings.forceZoom,
             supportMultipleWindows = true,
             getDesktopMode = { false },
         )

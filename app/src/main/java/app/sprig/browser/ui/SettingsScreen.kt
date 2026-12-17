@@ -91,6 +91,10 @@ fun SettingsScreen(activity: BrowserActivity, components: Components, onBack: ()
                         }) { dialog = null }
                 }
             })
+            SwitchRow("Enable force zoom", "Pinch zoom works on sites that block it", s.forceZoom) {
+                s.forceZoom = it
+                components.engine.settings.forceUserScalableContent = it
+            }
             SwitchRow("Reopen tabs on start", null, s.restoreSession) { s.restoreSession = it }
             SwitchRow("Remove tracking from copied links", "Strips utm_ and similar parameters when copying or sharing",
                 s.stripTrackingOnCopy) { s.stripTrackingOnCopy = it }

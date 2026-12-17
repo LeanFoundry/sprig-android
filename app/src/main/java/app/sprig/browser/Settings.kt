@@ -91,6 +91,11 @@ class Settings(context: Context) {
         get() = runCatching { Theme.valueOf(prefs.getString("theme", null) ?: "SYSTEM") }.getOrDefault(Theme.SYSTEM)
         set(v) = setString("theme", v.name)
 
+    /** Pinch zoom works even on pages that set user-scalable=no. */
+    var forceZoom: Boolean
+        get() = bool("force_zoom", false)
+        set(v) = setBool("force_zoom", v)
+
     var restoreSession: Boolean
         get() = bool("restore_session", true)
         set(v) = setBool("restore_session", v)
