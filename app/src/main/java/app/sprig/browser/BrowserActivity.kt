@@ -5,6 +5,7 @@ import android.content.ClipboardManager
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.Configuration
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.view.Gravity
@@ -24,6 +25,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.core.content.IntentCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -490,22 +492,33 @@ class BrowserActivity : AppCompatActivity() {
             Intent.ACTION_VIEW -> {
                 val uri = intent.data ?: return
                 if (uri.scheme == "content" && intent.type != "application/pdf") {
-                    val type = intent.type
-                    lifecycleScope.launch {
-                        val url = withContext(Dispatchers.IO) {
-                            SharedFiles.read(applicationContext, uri, type)?.let { page ->
-                                LocalPages.publish(page.text.toByteArray(Charsets.UTF_8), page.mimeType, page.name)
-                            }
-                        }
-                        actions.openInNewTab(url ?: uri.toString())
-                    }
+                    openSharedFile(uri, intent.type)
                 } else {
                     actions.openInNewTab(uri.toString())
                 }
             }
-            Intent.ACTION_SEND -> intent.getStringExtra(Intent.EXTRA_TEXT)?.let { actions.openInNewTab(actions.toUrl(it)) }
+            Intent.ACTION_SEND -> {
+                // WhatsApp shares an HTML file as a stream instead of opening it with ACTION_VIEW.
+                val stream = IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java)
+                if (stream != null) {
+                    openSharedFile(stream, intent.type)
+                } else {
+                    intent.getStringExtra(Intent.EXTRA_TEXT)?.let { actions.openInNewTab(actions.toUrl(it)) }
+                }
+            }
             Intent.ACTION_WEB_SEARCH, Intent.ACTION_SEARCH ->
                 intent.getStringExtra("query")?.let { actions.openInNewTab(actions.toUrl(it)) }
+        }
+    }
+
+    private fun openSharedFile(uri: Uri, type: String?) {
+        lifecycleScope.launch {
+            val url = withContext(Dispatchers.IO) {
+                SharedFiles.read(applicationContext, uri, type)?.let { page ->
+                    LocalPages.publish(page.text.toByteArray(Charsets.UTF_8), page.mimeType, page.name)
+                }
+            }
+            actions.openInNewTab(url ?: uri.toString())
         }
     }
 
