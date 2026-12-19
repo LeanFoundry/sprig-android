@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sprig: an Android browser that steps aside while you read</title>
+<meta name="description" content="Sprig is a free, open-source Android browser built on Mozilla's GeckoView. Full screen in landscape, a toolbar that hides while you read, Firefox extensions, and HTML files opened straight from other apps.">
+<meta property="og:title" content="Sprig: an Android browser that steps aside while you read">
+<meta property="og:description" content="Full screen in landscape, a toolbar that hides while you read, Firefox extensions, and HTML files opened straight from other apps.">
+<meta property="og:image" content="https://leanfoundry.github.io/sprig-android/img/landscape.webp">
+<meta name="theme-color" content="#eef0f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12161c" media="(prefers-color-scheme: dark)">
+<script>(()=>{let t;try{t=localStorage.getItem("sprig-theme")}catch(e){}if(t!=="light"&&t!=="dark")return;document.documentElement.dataset.theme=t;for(const m of document.querySelectorAll("meta[name=theme-color]"))m.content=t==="dark"?"#12161c":"#eef0f3"})()</script>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="font.css">
+<link rel="stylesheet" href="buttons.css">
+<link rel="stylesheet" href="ts-button.css">
+<link rel="stylesheet" href="site.css">
+<script src="site.js" defer></script>
+</head>
+<body>
+<header class="ts-exploded">
+  <div class="bar">
+    <nav class="menu" aria-label="Site">
+      <a href="./" rel="home"><img src="icon.svg" alt="" width="26" height="30">Sprig</a>
+      <button type="button" class="theme" title="Change theme">
+        <svg class="icon-auto" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>
+        <svg class="icon-light" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <svg class="icon-dark" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z" fill="currentColor"/></svg>
+        <span class="visually-hidden">Theme: </span><span class="theme-name">Auto</span>
+      </button>
+      <a href="https://github.com/LeanFoundry/sprig-android" data-ts-keep>Source</a>
+    </nav>
+  </div>
+  <h1 class="title ts-title"><span>Turn your phone sideways.</span> <span>The browser steps aside.</span></h1>
+  <p class="context">Sprig is a free Android browser built on Mozilla's GeckoView, the engine inside Firefox for Android. In landscape the page fills the whole screen, with no address bar and no status bar.</p>
+  <div class="action">
+    <a class="ts-button" href="https://github.com/LeanFoundry/sprig-android/releases/latest">Download for Android</a>
+    <p class="fine">Android 8.0 or later, 64-bit ARM. <a href="#install">Install steps</a></p>
+  </div>
+  <div class="work">
+    <figure class="stack" role="img" aria-label="Sprig in portrait showing a Wikipedia article about the northern pintail, with a one-row toolbar at the bottom: address, uBlock Origin, tab count and menu. Here the screen is pulled apart into its status bar, the page and the toolbar.">
+      <div class="parts">
+        <div class="layer status"><img src="img/toolbar-shown.webp" width="900" height="2000" alt=""></div>
+        <svg class="join up" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M-9.5 0 0 100M109.5 0 100 100"/></svg>
+        <div class="layer page"><img src="img/toolbar-shown.webp" width="900" height="2000" alt=""></div>
+        <svg class="join down" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 9.5 100M100 0 109.5 100"/></svg>
+        <div class="layer bar-layer"><img src="img/toolbar-shown.webp" width="900" height="2000" alt=""></div>
+      </div>
+    </figure>
+    <figure class="land">
+      <img src="img/landscape.webp" width="1800" height="859" alt="The same article in landscape. Text and the pintail photo fill the screen edge to edge; there is no toolbar, status bar or navigation bar.">
+    </figure>
+  </div>
+</header>
+
+<main>
+  <section class="pair keep" id="reading">
+    <figure class="work tap-demo" data-state="hidden">
+      <div class="stage">
+        <svg class="join" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 6 100M100 0 106 100"/></svg>
+        <div class="screen"><img class="hidden-view" src="img/toolbar-hidden.webp" width="900" height="2000" alt="Toolbar hidden: the article fills the screen below the status bar."></div>
+        <div class="band" aria-hidden="true"><img class="shown-view" src="img/toolbar-shown.webp" width="900" height="2000" alt=""></div>
+      </div>
+    </figure>
+    <div class="copy">
+      <h2 class="heading ts-title">In portrait, the toolbar leaves as soon as you scroll.</h2>
+      <p class="context">Tap any text or empty space and it comes back. Links and buttons still work as links and buttons, so a tap never costs you a click.</p>
+      <div class="action">
+        <button type="button" class="ts-button-tap" aria-pressed="false">Tap the page</button>
+        <p class="state" aria-live="polite">Toolbar hidden.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="pair flip settings">
+    <figure class="work">
+      <img class="plate" src="img/settings.webp" width="900" height="1183" alt="Sprig settings, Toolbar section: Toolbar at the bottom on, Show on scroll up off, Tap on the page shows the toolbar on, Full screen in landscape on, Full screen in portrait off.">
+    </figure>
+    <div class="copy">
+      <p class="context lead">These are the defaults. Move the toolbar to the top, bring it back on scroll up, or go full screen in portrait too. A site where taps matter, like a game, can opt out of tap-to-show from the menu.</p>
+    </div>
+  </section>
+
+  <section class="pair share" id="share">
+    <div class="work phones">
+      <figure><img class="plate" src="img/share-sheet.webp" width="900" height="2000" alt="Android share sheet for the file Planting plan.html, offering Quick Share, Sprig, Drive, Bluetooth and Gmail."></figure>
+      <figure><img class="plate" src="img/shared-file.webp" width="900" height="2000" alt="Sprig showing the shared file as a styled page titled Spring planting plan, with the page title in the address bar."></figure>
+    </div>
+    <div class="copy">
+      <h2 class="heading ts-title">Someone sends you an HTML file. Open it.</h2>
+      <p class="context">Share it from Files, WhatsApp or your mail app and pick Sprig.</p>
+      <p class="context second">It opens in a new tab as a real page, styles and all.</p>
+    </div>
+  </section>
+
+  <section class="pair flip" id="extensions">
+    <figure class="work">
+      <img class="plate" src="img/ublock.webp" width="900" height="2000" alt="The uBlock Origin popup open over a Wikipedia page in Sprig, showing requests blocked on this page and since install.">
+    </figure>
+    <div class="copy">
+      <h2 class="heading ts-title">Firefox extensions, on your phone.</h2>
+      <p class="context">Install from addons.mozilla.org, from your own add-on collection, or from any <code>.xpi</code> file. Pin up to two next to the address bar. Here, uBlock Origin's popup opens from its toolbar button.</p>
+    </div>
+  </section>
+
+  <section class="pair cleaner" aria-labelledby="clean-title">
+    <div class="copy">
+      <h2 class="heading ts-title" id="clean-title">Links you copy or share leave their trackers behind.</h2>
+      <p class="context">Every <code>utm_</code> parameter goes, plus 17 other known trackers such as <code>fbclid</code>, <code>gclid</code> and <code>msclkid</code>. The same rules run here in your browser; nothing is sent anywhere.</p>
+    </div>
+    <div class="work tool">
+      <div class="plate in">
+        <label for="link-in">Paste a link</label>
+        <input id="link-in" type="text" inputmode="url" spellcheck="false" autocomplete="off" value="https://example.com/recipes/mint-tea?utm_source=newsletter&amp;utm_medium=email&amp;fbclid=IwAR0x7&amp;serves=2">
+      </div>
+      <div class="plate out">
+        <p class="out-label">Sprig copies</p>
+        <output id="link-out" for="link-in">https://example.com/recipes/mint-tea?serves=2</output>
+        <p class="removed" id="link-removed">Removed: utm_source, utm_medium, fbclid</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="engine">
+    <h2 class="heading ts-title">The engine inside Firefox, kept current.</h2>
+    <p class="context">Sprig is a thin shell around Mozilla's GeckoView and Android Components, so pages render and behave as they do in Firefox for Android. Version 0.1.0 ships Android Components 162.0. A script in the repository moves it to the newest stable release, then builds and runs the tests.</p>
+  </section>
+
+  <section class="also">
+    <h2 class="heading ts-title">Also in Sprig</h2>
+    <ul class="records">
+      <li><strong>Tabs and private tabs</strong>, restored when you open the app again.</li>
+      <li><strong>History, bookmarks, downloads</strong> and find in page.</li>
+      <li><strong>Zoom</strong> from a level selector, and force zoom for sites that block pinch zoom.</li>
+      <li><strong>Desktop site</strong>, remembered for each site.</li>
+      <li><strong>Search keywords</strong>: start with <code>w</code>, <code>yt</code> or <code>gh</code> to search Wikipedia, YouTube or GitHub.</li>
+      <li><strong>App links</strong> such as <code>msteams:</code> or <code>zoomus:</code> open their app after you confirm.</li>
+      <li><strong>No analytics</strong> and no crash reporting in Sprig's own code.</li>
+    </ul>
+  </section>
+
+  <section class="install" id="install">
+    <div class="copy">
+      <h2 class="heading ts-title">Install Sprig</h2>
+      <ol class="context steps">
+        <li>Download <code>sprig-vX.Y.Z-arm64-v8a.apk</code> from the latest release.</li>
+        <li>Open it on your phone and allow installs from that source when Android asks.</li>
+        <li>Later versions install over it, keeping your tabs and settings.</li>
+      </ol>
+      <div class="action">
+        <a class="ts-button-get" href="https://github.com/LeanFoundry/sprig-android/releases/latest">Download the APK</a>
+      </div>
+    </div>
+    <div class="cert plate">
+      <p>Every release is signed with the same key. Its <span class="nb">SHA-256</span> certificate fingerprint:</p>
+      <code class="fp"><span>54:DB:AE:FA:D1:C3:4A:6C:34:25:20:AC:86:40:BF:4D:</span><span>57:2F:1E:32:AA:5F:83:77:FC:23:C2:00:CE:66:F3:C1</span></code>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <nav class="jump" aria-label="Sections"><a href="#share">Sharing</a> <a href="#extensions">Extensions</a> <a href="#install">Install</a></nav>
+  <p>Sprig is open source under the <a href="https://github.com/LeanFoundry/sprig-android/blob/main/LICENSE">Mozilla Public License 2.0</a>. <a href="https://github.com/LeanFoundry/sprig-android">Source on GitHub</a>.</p>
+  <p>Screenshots from the Android emulator. Article text from <a href="https://en.wikipedia.org/wiki/Northern_pintail">Wikipedia</a>, CC BY-SA 4.0. Pintail photo by J.M.Garg, <a href="https://commons.wikimedia.org/wiki/File:Northern_Pintails_(Male_%26_Female)_I_IMG_0911.jpg">CC BY-SA 3.0</a>. Public Sans font under the <a href="OFL.txt">SIL Open Font License</a>.</p>
+</footer>
+</body>
+</html>
