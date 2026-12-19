@@ -2,6 +2,8 @@
 
 A small web browser for Android built on [GeckoView](https://mozilla.github.io/geckoview/), the Firefox engine, and Mozilla's [Android Components](https://github.com/mozilla-mobile/firefox-android).
 
+Website: <https://leanfoundry.github.io/sprig-android/>
+
 ## Features
 
 - Tabs and private tabs, restored on start, with history, bookmarks, find in page and downloads.
