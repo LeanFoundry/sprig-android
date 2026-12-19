@@ -8,3 +8,7 @@ local.properties
 *.iml
 .kotlin/
 /keystore/
+*.jks
+*.keystore
+*.p12
+keystore.properties
