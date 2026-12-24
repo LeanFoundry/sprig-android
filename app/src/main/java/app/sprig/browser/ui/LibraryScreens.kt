@@ -47,6 +47,10 @@ import mozilla.components.lib.state.ext.observeAsComposableState
 
 private const val HISTORY_PAGE = 100L
 
+/** Visits that are not pages the user opened. */
+internal val HIDDEN_VISITS = listOf(VisitType.REDIRECT_PERMANENT, VisitType.REDIRECT_TEMPORARY, VisitType.EMBED,
+    VisitType.RELOAD, VisitType.DOWNLOAD, VisitType.FRAMED_LINK)
+
 @Composable
 fun HistoryScreen(components: Components, onOpen: (String) -> Unit, onBack: () -> Unit) {
     var visits by remember { mutableStateOf(emptyList<VisitInfo>()) }
@@ -54,12 +58,10 @@ fun HistoryScreen(components: Components, onOpen: (String) -> Unit, onBack: () -
     var reloads by remember { mutableIntStateOf(0) }
     val scope = rememberCoroutineScope()
     val list = rememberLazyListState()
-    val excluded = listOf(VisitType.REDIRECT_PERMANENT, VisitType.REDIRECT_TEMPORARY, VisitType.EMBED,
-        VisitType.RELOAD, VisitType.DOWNLOAD, VisitType.FRAMED_LINK)
 
     suspend fun loadMore(reset: Boolean) {
         val offset = if (reset) 0L else visits.size.toLong()
-        val page = withContext(Dispatchers.IO) { components.history.getVisitsPaginated(offset, HISTORY_PAGE, excluded) }
+        val page = withContext(Dispatchers.IO) { components.history.getVisitsPaginated(offset, HISTORY_PAGE, HIDDEN_VISITS) }
         visits = if (reset) page else visits + page
         exhausted = page.size < HISTORY_PAGE
     }

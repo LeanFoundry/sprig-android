@@ -1,6 +1,8 @@
 package app.sprig.browser.ui
 
 import app.sprig.browser.AddressInput
+import app.sprig.browser.HistoryMatches
+import app.sprig.browser.HistoryPage
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -35,6 +37,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -48,11 +51,15 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import mozilla.components.browser.state.state.BrowserState
 import mozilla.components.concept.storage.BookmarksStorage
 import mozilla.components.concept.storage.HistoryStorage
+
+private const val RECENT_VISITS = 1000L
+private const val HISTORY_SUGGESTIONS = 8
 
 data class Suggestion(val title: String, val url: String, val kind: Kind, val tabId: String? = null) {
     enum class Kind(val icon: ImageVector) {
@@ -76,6 +83,9 @@ fun AddressEditor(
     var value by remember { mutableStateOf(TextFieldValue(initial, TextRange(0, initial.length))) }
     var suggestions by remember { mutableStateOf(emptyList<Suggestion>()) }
     val focus = remember { FocusRequester() }
+    val scope = rememberCoroutineScope()
+    // Read once: the visit log doesn't change while the address is being edited.
+    val recent = remember { scope.async(Dispatchers.IO) { recentPages(history) } }
 
     LaunchedEffect(Unit) { focus.requestFocus() }
     LaunchedEffect(value.text) {
@@ -85,7 +95,7 @@ fun AddressEditor(
             return@LaunchedEffect
         }
         delay(80)
-        suggestions = buildSuggestions(q, browserState(), history, bookmarks)
+        suggestions = buildSuggestions(q, browserState(), recent.await(), history, bookmarks)
     }
 
     val field = @Composable {
@@ -121,7 +131,8 @@ fun AddressEditor(
             items(suggestions, key = { it.kind.name + it.url + it.tabId }) { s ->
                 ListRow(
                     title = s.title,
-                    subtitle = if (s.kind == Suggestion.Kind.SEARCH || s.kind == Suggestion.Kind.ADDRESS) null else s.url,
+                    subtitle = s.url.takeIf { it != s.title },
+                    subtitleOneLine = true,
                     icon = s.kind.icon,
                     onClick = { if (s.tabId != null) onSwitchTab(s.tabId) else onGo(s.url) },
                 )
@@ -144,9 +155,15 @@ fun AddressEditor(
     }
 }
 
+private suspend fun recentPages(history: HistoryStorage): List<HistoryPage> =
+    runCatching { history.getVisitsPaginated(0, RECENT_VISITS, HIDDEN_VISITS) }.getOrDefault(emptyList())
+        .map { HistoryPage(it.url, it.title) }
+
+/** The first suggestion sits next to the address field. */
 private suspend fun buildSuggestions(
     q: String,
     state: BrowserState,
+    recent: List<HistoryPage>,
     history: HistoryStorage,
     bookmarks: BookmarksStorage,
 ): List<Suggestion> = withContext(Dispatchers.IO) {
@@ -160,12 +177,14 @@ private suspend fun buildSuggestions(
         out += Suggestion(it.content.title.ifBlank { shown }, shown, Suggestion.Kind.TAB, it.id)
     }
     val seen = out.map { it.url }.toMutableSet()
+    val ranked = runCatching { history.getSuggestions(q, HISTORY_SUGGESTIONS) }.getOrDefault(emptyList())
+        .map { HistoryPage(it.url, it.title) }
+    HistoryMatches.newestFirst(q, recent, ranked, HISTORY_SUGGESTIONS).forEach { h ->
+        if (seen.add(h.url)) out += Suggestion(h.title?.ifBlank { h.url } ?: h.url, h.url, Suggestion.Kind.HISTORY)
+    }
     bookmarks.searchBookmarks(q, 5).getOrNull().orEmpty().forEach { b ->
         val url = b.url ?: return@forEach
         if (seen.add(url)) out += Suggestion(b.title?.ifBlank { url } ?: url, url, Suggestion.Kind.BOOKMARK)
-    }
-    runCatching { history.getSuggestions(q, 8) }.getOrDefault(emptyList()).forEach { h ->
-        if (seen.add(h.url)) out += Suggestion(h.title?.ifBlank { h.url } ?: h.url, h.url, Suggestion.Kind.HISTORY)
     }
     out
 }
