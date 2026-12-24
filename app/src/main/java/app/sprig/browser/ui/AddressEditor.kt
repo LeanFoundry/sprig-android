@@ -3,6 +3,7 @@ package app.sprig.browser.ui
 import app.sprig.browser.AddressInput
 import app.sprig.browser.HistoryMatches
 import app.sprig.browser.HistoryPage
+import app.sprig.browser.LocalPages
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -158,6 +159,7 @@ fun AddressEditor(
 private suspend fun recentPages(history: HistoryStorage): List<HistoryPage> =
     runCatching { history.getVisitsPaginated(0, RECENT_VISITS, HIDDEN_VISITS) }.getOrDefault(emptyList())
         .map { HistoryPage(it.url, it.title) }
+        .filterNot { LocalPages.isExpired(it.url) }
 
 /** The first suggestion sits next to the address field. */
 private suspend fun buildSuggestions(
@@ -179,6 +181,7 @@ private suspend fun buildSuggestions(
     val seen = out.map { it.url }.toMutableSet()
     val ranked = runCatching { history.getSuggestions(q, HISTORY_SUGGESTIONS) }.getOrDefault(emptyList())
         .map { HistoryPage(it.url, it.title) }
+        .filterNot { LocalPages.isExpired(it.url) }
     HistoryMatches.newestFirst(q, recent, ranked, HISTORY_SUGGESTIONS).forEach { h ->
         if (seen.add(h.url)) out += Suggestion(h.title?.ifBlank { h.url } ?: h.url, h.url, Suggestion.Kind.HISTORY)
     }

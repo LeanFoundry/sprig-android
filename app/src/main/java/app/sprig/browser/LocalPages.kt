@@ -24,6 +24,7 @@ object LocalPages {
     private const val PORT = 47231
     private val MAX_AGE_MS = TimeUnit.DAYS.toMillis(1)
     private val TOKEN = Regex("[0-9a-f]{32}")
+    private val SHARED_URL = Regex("""^http://127\.0\.0\.1:\d+/([0-9a-f]{32})/""")
 
     private lateinit var dir: File
     private var server: ServerSocket? = null
@@ -53,6 +54,10 @@ object LocalPages {
         val socket = server ?: start()
         return "http://127.0.0.1:${socket.localPort}/$token/${Uri.encode(name)}"
     }
+
+    /** True for the URL of a shared file whose copy in [dir] is deleted, so it can't load any more. */
+    fun isExpired(url: String, dir: File = this.dir): Boolean =
+        SHARED_URL.find(url)?.let { !File(dir, it.groupValues[1]).isFile } ?: false
 
     @Synchronized
     private fun prune() {
