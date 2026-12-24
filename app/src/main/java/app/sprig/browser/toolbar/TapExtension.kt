@@ -12,6 +12,7 @@ import org.json.JSONObject
 /**
  * Built-in extension that reports taps on non-interactive page content (assets/extensions/tapshow).
  * GeckoView reports no tap events to the app, so a content script finds them and messages us.
+ * A second script reports messages sent from a text box.
  */
 object TapExtension {
     const val ID = "tapshow@sprig.app"
@@ -24,12 +25,20 @@ object TapExtension {
     /** Emits the page URL of every qualifying tap. */
     val taps: SharedFlow<String> = _taps
 
+    private val _sent = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+
+    /** Emits when the page emptied its text box after a send button or Enter. */
+    val sent: SharedFlow<Unit> = _sent
+
     fun install(components: Components) {
         controller.registerBackgroundMessageHandler(
             object : MessageHandler {
                 override fun onMessage(message: Any, source: EngineSession?): Any? {
                     val json = message as? JSONObject ?: return null
-                    if (json.optString("type") == "toggleToolbar") _taps.tryEmit(json.optString("url"))
+                    when (json.optString("type")) {
+                        "toggleToolbar" -> _taps.tryEmit(json.optString("url"))
+                        "hideKeyboard" -> _sent.tryEmit(Unit)
+                    }
                     return null
                 }
             },

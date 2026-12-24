@@ -362,6 +362,15 @@ class BrowserActivity : AppCompatActivity() {
                         }
                     }
                 }
+                launch {
+                    TapExtension.sent.collect {
+                        // Only the page's keyboard: the user may have moved on to the address field.
+                        val page = engineView.asView()
+                        if (page.hasFocus()) {
+                            WindowCompat.getInsetsController(window, page).hide(WindowInsetsCompat.Type.ime())
+                        }
+                    }
+                }
             }
         }
     }

@@ -1,13 +1,13 @@
 {
   "manifest_version": 2,
   "name": "Sprig page taps",
-  "version": "1.0",
-  "description": "Tells Sprig when a tap lands on a non-interactive part of the page, so the toolbar can be shown.",
+  "version": "1.1",
+  "description": "Tells Sprig when a tap lands on a non-interactive part of the page, so the toolbar can be shown, and when a message was sent, so the keyboard can be hidden.",
   "browser_specific_settings": { "gecko": { "id": "tapshow@sprig.app" } },
   "content_scripts": [
     {
       "matches": ["<all_urls>"],
-      "js": ["content.js"],
+      "js": ["content.js", "sent.js"],
       "all_frames": true,
       "match_about_blank": true,
       "run_at": "document_start"
